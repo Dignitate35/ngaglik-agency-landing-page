@@ -75,6 +75,9 @@ const jsonLd = {
         </div>
       </div>
     </header>
+    <script is:inline>
+      (() => { const h = document.querySelector('.site-header'); const set = () => h.classList.toggle('at-top', scrollY < 40); set(); addEventListener('scroll', set, { passive: true }); })();
+    </script>
 
     <div id="mobile-nav" popover class="mobile-nav">
       <div class="mobile-top">
@@ -122,12 +125,10 @@ const jsonLd = {
   .skip { position: absolute; left: 12px; top: -60px; z-index: var(--z-popover); background: var(--navy); color: #fff; padding: 10px 14px; border-radius: var(--r-sm); }
   .skip:focus { top: 12px; }
 
-  /* Sits on top of the dark hero, like suitmedia; turns solid once you scroll. */
-  .site-header { position: fixed; inset: 0 0 auto; z-index: var(--z-sticky); color: #fff; background: var(--navy-deep); }
-  @supports (animation-timeline: scroll()) {
-    .site-header { background: transparent; animation: solidify linear both; animation-timeline: scroll(); animation-range: 0 160px; }
-  }
-  @keyframes solidify { to { background: var(--navy-deep); box-shadow: 0 1px 0 oklch(100% 0 0 / 0.08); } }
+  /* Solid navy by default (also the no-JS fallback); transparent only while at the top of the hero.
+     ponytail: tiny scroll listener, not CSS scroll timelines: Safari reports support but never runs them. */
+  .site-header { position: fixed; inset: 0 0 auto; z-index: var(--z-sticky); color: #fff; background: var(--navy-deep); box-shadow: 0 1px 0 oklch(100% 0 0 / 0.08); transition: background-color 0.3s var(--ease), box-shadow 0.3s var(--ease); }
+  .site-header.at-top { background: transparent; box-shadow: none; }
 
   .bar { display: flex; align-items: center; gap: 24px; height: 76px; }
   .brand img { width: 140px; height: auto; }
