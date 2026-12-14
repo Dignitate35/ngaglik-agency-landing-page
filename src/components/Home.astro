@@ -2,6 +2,13 @@
 import { Image } from 'astro:assets';
 import type id from '../i18n/id';
 import mark from '../assets/logo/mark-white.png';
+import hero from '../assets/photos/hero-borobudur.jpg';
+import borobudurTemple from '../assets/photos/borobudur-temple.jpg';
+import borobudurStupa from '../assets/photos/borobudur-stupa.jpg';
+import classroom from '../assets/photos/classroom.jpg';
+import training from '../assets/photos/training.jpg';
+import professional from '../assets/photos/professional.jpg';
+import localShop from '../assets/photos/local-shop.jpg';
 import pemad from '../assets/clients/pemad_or_id.png';
 import pemadttc from '../assets/clients/pemadttc_com.png';
 import rso from '../assets/clients/rsoconsulting_id.png';
@@ -9,593 +16,163 @@ import wisma from '../assets/clients/wisma-bahasa_com.png';
 
 interface Props { t: typeof id }
 const { t } = Astro.props;
-const shots: Record<string, ImageMetadata> = { pemad, pemadttc, rso, wisma };
+const img: Record<string, ImageMetadata> = { pemad, pemadttc, rso, wisma, borobudurTemple, borobudurStupa, classroom, training, professional, localShop };
 const wa = `https://wa.me/6282223342122?text=${encodeURIComponent(t.waText)}`;
-const clients = ['pemad.or.id', 'pemadttc.com', 'rsoconsulting.id', 'wisma-bahasa.com', 'VW Borobudur Star', 'Liburan Borobudur'];
-// Pattern band: brand guideline "repetisi logomark". One mark is orange, as in the guideline.
-const cols = Array.from({ length: 14 }, (_, i) => i);
-const initials = t.about.values.map(([w]) => w[0]).join('');
+const icons: Record<string, string> = {
+  seo: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
+  map: '<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  ads: '<path d="M4 15V9l11-5v16L4 15Z"/><path d="M8 15.5 9.5 20"/><path d="M18 9.5a3 3 0 0 1 0 5"/>',
+  web: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 9h18"/><path d="M6.5 6.8h.01M9 6.8h.01"/>',
+};
 ---
 
 <!-- HERO -->
 <section class="hero">
-  <div class="wrap">
-    <h1 class="hero-title">
-      {t.hero.title.map((line, i) => <span class="line"><span style={`--i:${i}`}>{line}</span></span>)}
-    </h1>
-    <div class="hero-row">
-      <p class="lead">{t.hero.lead}</p>
-      <div class="hero-cta">
-        <a class="btn btn-primary" href={wa} target="_blank" rel="noopener">{t.hero.cta} <span class="arrow" aria-hidden="true">→</span></a>
-        <a class="btn btn-ghost" href="#proof">{t.hero.secondary}</a>
-        <p class="small">{t.hero.note}</p>
-      </div>
+  <Image src={hero} alt={t.hero.photo} class="hero-img" widths={[800, 1400, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <h1>{t.hero.title}</h1>
+      <p>{t.hero.lead}</p>
+      <a class="btn btn-primary" href={wa} target="_blank" rel="noopener">{t.hero.cta} <span class="arrow" aria-hidden="true">→</span></a>
     </div>
-  </div>
-
-  <div class="band" role="img" aria-label={t.hero.bandLabel} style={`--mark: url("${mark.src}")`}>
-    <div class="track">
-      {[0, 1].map((copy) => cols.map((c) => (
-        <div class:list={['col', { flip: c % 2 }]} aria-hidden="true">
-          <i class:list={{ hot: c === 4 }}></i>
-          <i class="down"></i>
-        </div>
-      )))}
-    </div>
-  </div>
-</section>
-
-<!-- CLIENTS -->
-<section class="clients" aria-labelledby="clients-label">
-  <div class="wrap clients-row">
-    <p id="clients-label" class="small">{t.clients.label}</p>
-    <ul>{clients.map((c) => <li>{c}</li>)}</ul>
-  </div>
-</section>
-
-<!-- VIEW / PROBLEM -->
-<section class="section view">
-  <div class="wrap split">
-    <h2 class="h2">{t.view.title}</h2>
-    <div class="view-body">
-      <p class="lead">{t.view.lead}</p>
-      <h3 class="label">{t.view.problemsTitle}</h3>
-      <ul class="problems">
-        {t.view.problems.map(([a, b]) => <li><strong>{a}</strong> <span>{b}</span></li>)}
-      </ul>
-    </div>
-  </div>
-
-  <div class="wrap funnel-wrap">
-    <h3 class="label">{t.view.funnelTitle}</h3>
-    <ol class="funnel">
-      {t.view.funnel.map(([name, metric], i) => (
-        <li style={`--w:${100 - i * 15}%`} class={`f${i}`}>
-          <span class="f-num">{String(i + 1).padStart(2, '0')}</span>
-          <span class="f-name">{name}</span>
-          <span class="f-metric">{metric}</span>
-        </li>
-      ))}
-    </ol>
+    <dl class="stats">
+      {t.hero.stats.map(([n, label]) => <div><dt>{label}</dt><dd>{n}</dd></div>)}
+    </dl>
   </div>
 </section>
 
 <!-- SERVICES -->
 <section class="section services" id="services">
   <div class="wrap">
-    <div class="head">
-      <h2 class="h2">{t.services.title}</h2>
-      <p class="lead">{t.services.lead}</p>
-    </div>
+    <h2 class="h2 center">{t.services.title}</h2>
     <ul class="svc">
-      {t.services.items.map(([cat, name, desc]) => (
+      {t.services.items.map(([icon, name, text]) => (
         <li>
-          <span class="svc-cat">{cat}</span>
-          <h3 class="svc-name">{name}</h3>
-          <p>{desc}</p>
+          <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[icon]} />
+          <div><h3>{name}</h3><p>{text}</p></div>
         </li>
       ))}
     </ul>
-
-    <div class="support" style={`--mark: url("${mark.src}")`}>
-      <h3 class="h3">{t.services.supportTitle}</h3>
-      <ul>
-        {t.services.support.map(([name, desc]) => <li><h4>{name}</h4><p>{desc}</p></li>)}
-      </ul>
-      <a class="btn btn-primary" href={wa} target="_blank" rel="noopener">{t.services.cta} <span class="arrow" aria-hidden="true">→</span></a>
-    </div>
+    <div class="center"><a class="btn btn-ghost" href={wa} target="_blank" rel="noopener">{t.services.cta}</a></div>
   </div>
 </section>
 
-<!-- PROOF -->
-<section class="section proof" id="proof">
+<!-- WORK -->
+<section class="section work" id="work">
   <div class="wrap">
-    <div class="head">
-      <h2 class="h2">{t.proof.title}</h2>
-      <p class="lead">{t.proof.lead}</p>
-    </div>
-
-    {t.proof.cases.map((c, i) => (
-      <article class:list={['case', 'reveal', { alt: i % 2 }]}>
-        <a class="shot" href={`https://${c.site}`} target="_blank" rel="noopener">
-          <span class="url">{c.site} <span aria-hidden="true">↗</span><span class="sr-only">({t.proof.visit})</span></span>
-          <Image src={shots[c.shot]} alt={`${t.proof.visit}: ${c.site}`} widths={[480, 800, 1200]} sizes="(min-width: 1000px) 600px, 100vw" />
-        </a>
-        <div class="case-body">
-          <p class="small case-tag">{t.proof.caseLabel} {String(i + 1).padStart(2, '0')} · {c.sector}</p>
-          <h3 class="h3">{c.title}</h3>
-          <dl class="stats">
-            {c.stats.map(([val, label, delta]) => (
-              <div>
-                <dt>{label}</dt>
-                <dd><span class="val">{val}</span><span class="delta">{delta}</span></dd>
-              </div>
-            ))}
-          </dl>
-          <p>{c.body}</p>
-          <ul class="ticks">{c.work.map((w) => <li>{w}</li>)}</ul>
-          <p class="small src">{c.source}</p>
-        </div>
-      </article>
-    ))}
-
-    <div class="ads reveal">
-      <div class="ads-head">
-        <h3 class="h3">{t.proof.adsTitle}</h3>
-        <p>{t.proof.adsLead}</p>
-      </div>
-      <table>
-        <thead>
-          <tr><th scope="col"><span class="sr-only">Google Ads</span></th>{t.proof.adsCols.map((col) => <th scope="col">{col}</th>)}</tr>
-        </thead>
-        <tbody>
-          {t.proof.ads.map((a) => (
-            <tr>
-              <th scope="row"><strong>{a.name}</strong><span>{a.sector}</span><span>{a.period}</span><span>{a.note}</span></th>
-              {a.values.map((v, j) => <td data-label={t.proof.adsCols[j]}>{v}</td>)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p class="small src">{t.proof.adsSource}</p>
-    </div>
-
-    <div class="more">
-      <div>
-        <h3 class="label">{t.proof.portfolioTitle}</h3>
-        <ul class="sites">
-          {t.proof.portfolio.map((p) => (
-            <li>
-              <a class="shot small-shot" href={`https://${p.site}`} target="_blank" rel="noopener">
-                <span class="url">{p.site} <span aria-hidden="true">↗</span></span>
-                <Image src={shots[p.shot]} alt={`${t.proof.visit}: ${p.site}`} widths={[400, 700]} sizes="(min-width: 1000px) 300px, 100vw" />
-              </a>
-              <p class="small">{p.sector}</p>
-              <p><span class="site-stat">{p.stat}</span> {p.label}</p>
-              <p class="small">{p.extra}</p>
-            </li>
-          ))}
-        </ul>
-        <p class="small src">{t.proof.portfolioSource}</p>
-      </div>
-      <div>
-        <h3 class="label">{t.proof.webTitle}</h3>
-        <ul class="web">
-          {t.proof.web.map(([name, stack, year]) => <li><span>{name}</span><span class="small">{stack}</span><span class="small">{year}</span></li>)}
-        </ul>
-      </div>
-    </div>
-
-    <a class="btn btn-primary" href={wa} target="_blank" rel="noopener">{t.proof.cta} <span class="arrow" aria-hidden="true">→</span></a>
-  </div>
-</section>
-
-<!-- PROCESS -->
-<section class="section process" id="process">
-  <div class="wrap">
-    <div class="head">
-      <h2 class="h2">{t.process.title}</h2>
-      <p class="lead">{t.process.lead}</p>
-    </div>
-    <ol class="steps">
-      {t.process.steps.map((s, i) => (
-        <li class="reveal" style={`--d:${i}`}>
-          <span class="dot" aria-hidden="true"></span>
-          <p class="when">{s.when}</p>
-          <h3>{s.name}</h3>
-          <p class="get"><span class="small">{t.process.receive}</span> {s.get}</p>
-          <ul>{s.items.map((it) => <li>{it}</li>)}</ul>
-        </li>
-      ))}
-    </ol>
-  </div>
-</section>
-
-<!-- REPORT -->
-<section class="section report">
-  <div class="wrap split">
-    <div>
-      <h2 class="h2">{t.report.title}</h2>
-      <p class="lead">{t.report.lead}</p>
-      <p class="need">{t.report.need}</p>
-    </div>
-    <dl class="report-list">
-      {t.report.items.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-    </dl>
-  </div>
-</section>
-
-<!-- ABOUT -->
-<section class="section about">
-  <div class="wrap">
-    <h2 class="h2 about-title">{t.about.title}</h2>
-    <p class="lead">{t.about.body}</p>
-
-    <div class="about-grid">
-      <ul class="values" aria-label={initials}>
-        {t.about.values.map(([word, desc]) => (
-          <li><span class="initial" aria-hidden="true">{word[0]}</span><h3>{word}</h3><p>{desc}</p></li>
-        ))}
-      </ul>
-
-      <div class="team">
-        <h3 class="label">{t.about.teamTitle}</h3>
-        <div class="person">
-          <span class="avatar" aria-hidden="true">TA</span>
-          <div>
-            <p class="name">{t.about.person}</p>
-            <p class="small">{t.about.role}</p>
+    <h2 class="h2">{t.work.title}</h2>
+    <ul class="cards cards-3">
+      {t.work.items.map((w) => (
+        <li class="card">
+          <div class="card-img">
+            <Image src={img[w.img]} alt={w.name} widths={[400, 800]} sizes="(min-width: 960px) 380px, (min-width: 600px) 50vw, 100vw" />
+            <span class="badge">{w.tag}</span>
           </div>
-        </div>
-        <p>{t.about.bio}</p>
-        <p class="small">{t.about.certs}</p>
-      </div>
-    </div>
-
-    <div class="sectors">
-      <h3 class="label">{t.about.sectorsTitle}</h3>
-      <ul>{t.about.sectors.map((s) => <li>{s}</li>)}</ul>
-    </div>
-  </div>
-</section>
-
-<!-- FIT -->
-<section class="section fit">
-  <div class="wrap">
-    <div class="fit-head">
-      <h2 class="h2">{t.fit.title}</h2>
-      <div class="one"><span class="ratio" aria-hidden="true">1:1</span><p>{t.fit.one}</p></div>
-    </div>
-    <div class="fit-cols">
-      <div>
-        <h3 class="h3">{t.fit.yesTitle}</h3>
-        <ul class="yes">{t.fit.yes.map((x) => <li>{x}</li>)}</ul>
-      </div>
-      <div>
-        <h3 class="h3">{t.fit.noTitle}</h3>
-        <ul class="no">{t.fit.no.map((x) => <li>{x}</li>)}</ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- PACKAGES -->
-<section class="section packages" id="packages">
-  <div class="wrap">
-    <div class="head">
-      <h2 class="h2">{t.packages.title}</h2>
-      <p class="lead">{t.packages.lead}</p>
-    </div>
-    <ul class="pk">
-      {t.packages.items.map((p, i) => (
-        <li class:list={['reveal', { featured: i === 1 }]}>
-          {i === 1 && <span class="badge">{t.packages.featured}</span>}
-          <h3 class="h3">{p.name}</h3>
-          <p class="small cadence">{p.cadence}</p>
-          <p class="for">{p.for}</p>
-          <ul class="ticks">{p.list.map((x) => <li>{x}</li>)}</ul>
-          <p class="price"><span class="small">{t.packages.priceLabel}</span>{p.price}</p>
+          <p class="card-name">{w.name}</p>
+          <h3>{w.result}</h3>
+          <p class="card-note">{w.note}</p>
         </li>
       ))}
     </ul>
-    <p class="small pk-note">{t.packages.note}</p>
-    <div class="pk-foot">
-      <ul class="terms">{t.packages.terms.map((x) => <li>{x}</li>)}</ul>
-      <a class="btn btn-primary" href={wa} target="_blank" rel="noopener">{t.packages.cta} <span class="arrow" aria-hidden="true">→</span></a>
-    </div>
+    <p class="source">{t.work.source}</p>
+    <div class="center"><a class="btn btn-ghost" href={wa} target="_blank" rel="noopener">{t.work.cta}</a></div>
   </div>
 </section>
 
-<!-- FAQ -->
-<section class="section faq" id="faq">
-  <div class="wrap split">
-    <div>
-      <h2 class="h2">{t.faq.title}</h2>
-      <p class="faq-more">{t.faq.more} <a class="link" href={wa} target="_blank" rel="noopener">{t.faq.moreCta}</a></p>
-    </div>
-    <div class="qa">
-      {t.faq.items.map(([q, a]) => (
-        <details name="faq">
-          <summary>{q}</summary>
-          <p>{a}</p>
-        </details>
+<!-- WHO -->
+<section class="section who" id="who">
+  <div class="wrap">
+    <h2 class="h2">{t.who.title}</h2>
+    <ul class="cards cards-4">
+      {t.who.items.map((w) => (
+        <li class="card">
+          <div class="card-img"><Image src={img[w.img]} alt="" widths={[400, 700]} sizes="(min-width: 960px) 290px, (min-width: 600px) 50vw, 100vw" /></div>
+          <h3>{w.name}</h3>
+          <p class="card-note">{w.text}</p>
+        </li>
       ))}
-    </div>
+    </ul>
   </div>
 </section>
 
-<!-- CONTACT -->
-<section class="contact" id="contact" style={`--mark: url("${mark.src}")`}>
-  <div class="wrap contact-grid">
+<!-- CTA -->
+<section class="cta" id="contact" style={`--mark: url("${mark.src}")`}>
+  <div class="wrap cta-inner">
     <div>
-      <h2 class="h2">{t.contact.title}</h2>
-      <p class="lead">{t.contact.lead}</p>
-      <ol class="c-steps">
-        {t.contact.steps.map(([a, b], i) => <li><span class="c-num">{i + 1}</span><strong>{a}</strong><span>{b}</span></li>)}
-      </ol>
-      <a class="btn btn-primary btn-lg" href={wa} target="_blank" rel="noopener">{t.contact.cta} <span class="arrow" aria-hidden="true">→</span></a>
-      <p class="consent">{t.contact.consent}</p>
+      <h2>{t.cta.title}</h2>
+      <p>{t.cta.text}</p>
     </div>
-    <dl class="c-info">
-      <div><dt>{t.contact.waLabel}</dt><dd><a href={wa} target="_blank" rel="noopener">0822-2334-2122</a> · {t.contact.waName}</dd></div>
-      <div><dt>{t.contact.emailLabel}</dt><dd><a href="mailto:ngaglikagency@gmail.com">ngaglikagency@gmail.com</a></dd></div>
-      <div><dt>{t.contact.locationLabel}</dt><dd>{t.contact.location}</dd></div>
-      <div><dt>{t.contact.responseLabel}</dt><dd>{t.contact.response}</dd></div>
-    </dl>
+    <a class="btn btn-primary btn-lg" href={wa} target="_blank" rel="noopener">{t.cta.button} <span class="arrow" aria-hidden="true">→</span></a>
   </div>
 </section>
 
 <style>
-  .label { font-size: 0.9375rem; font-weight: 600; letter-spacing: 0; color: var(--navy); margin-bottom: 16px; }
-  .head { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px 64px; align-items: end; margin-bottom: clamp(48px, 6vw, 80px); }
-  .split { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px clamp(40px, 7vw, 112px); align-items: start; }
-  @media (max-width: 900px) { .head, .split { grid-template-columns: 1fr; } }
+  .center { text-align: center; justify-self: center; }
+  .h2.center { margin-inline: auto; max-width: 20ch; }
 
-  /* HERO */
-  .hero { padding-top: clamp(56px, 9vw, 128px); }
-  .hero-title { font-size: clamp(2.6rem, 7.2vw, 6rem); line-height: 1.02; letter-spacing: -0.035em; max-width: 15ch; }
-  .hero-title .line { display: block; overflow: hidden; padding-bottom: 0.16em; margin-bottom: -0.1em; }
-  .hero-title .line > span { display: inline-block; }
-  .hero-title .line:nth-child(2) { color: var(--blue); }
+  /* HERO: full-screen photo, copy on the left, numbers along the bottom */
+  .hero { position: relative; isolation: isolate; min-height: min(100svh, 940px); display: flex; color: #fff; background: var(--navy-deep); }
+  .hero-img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 70% 40%; }
+  .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, oklch(18% 0.06 262 / 0.92) 0%, oklch(18% 0.06 262 / 0.7) 45%, oklch(18% 0.06 262 / 0.15) 100%), linear-gradient(0deg, oklch(18% 0.06 262 / 0.85) 0%, transparent 40%); }
+  .hero-inner { display: flex; flex-direction: column; justify-content: flex-end; gap: clamp(48px, 8vh, 96px); padding-top: 140px; padding-bottom: clamp(32px, 5vh, 56px); }
+  .hero-copy { max-width: 50rem; }
+  .hero h1 { font-size: clamp(2.4rem, 5.4vw, 4.25rem); line-height: 1.08; letter-spacing: -0.03em; }
+  .hero-copy p { margin: 20px 0 32px; font-size: clamp(1.0625rem, 1.4vw, 1.1875rem); color: oklch(93% 0.02 258); max-width: 34rem; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; }
+  .stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; padding: 4px 24px; border-left: 1px solid oklch(100% 0 0 / 0.3); }
+  .stats div:first-child { padding-left: 0; border-left: 0; }
+  .stats dd { margin: 0; font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
+  .stats dt { font-size: 0.875rem; color: oklch(88% 0.03 258); max-width: 20ch; }
+  @media (max-width: 760px) {
+    .stats { grid-template-columns: 1fr 1fr; gap: 24px 0; }
+    .stats div:nth-child(3) { padding-left: 0; border-left: 0; }
+  }
   @media (prefers-reduced-motion: no-preference) {
-    .hero-title .line > span { animation: rise 0.9s var(--ease) both; animation-delay: calc(var(--i) * 0.12s + 0.05s); }
-    .hero-row { animation: fade 0.8s var(--ease) 0.35s both; }
+    .hero-copy > * { animation: up 0.9s var(--ease) both; }
+    .hero-copy > :nth-child(2) { animation-delay: 0.1s; }
+    .hero-copy > :nth-child(3) { animation-delay: 0.2s; }
+    .stats { animation: up 0.9s var(--ease) 0.3s both; }
+    .hero-img { animation: zoom 2.4s var(--ease) both; }
   }
-  @keyframes rise { from { transform: translateY(105%); } to { transform: translateY(0); } }
-  @keyframes fade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes up { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes zoom { from { transform: scale(1.06); } }
 
-  .hero-row { display: grid; grid-template-columns: 1fr auto; gap: 32px 64px; align-items: end; margin-top: clamp(32px, 4vw, 56px); }
-  .hero-cta { display: grid; gap: 12px; justify-items: start; }
-  .hero-cta .small { max-width: 30ch; }
-  @media (max-width: 900px) { .hero-row { grid-template-columns: 1fr; } }
+  /* SERVICES: 2 x 2 */
+  .svc { display: grid; grid-template-columns: 1fr 1fr; gap: 40px clamp(32px, 6vw, 96px); margin: clamp(40px, 5vw, 64px) 0; }
+  .svc li { display: flex; gap: 20px; }
+  .svc svg { flex: none; width: 28px; height: 28px; fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; margin-top: 2px; }
+  .svc h3 { font-size: 1.25rem; margin-bottom: 6px; }
+  .svc p { color: var(--ink-2); max-width: 44ch; }
+  @media (max-width: 720px) { .svc { grid-template-columns: 1fr; } }
 
-  .band { --size: clamp(64px, 9vw, 120px); margin-top: clamp(56px, 7vw, 96px); height: calc(var(--size) * 2); overflow: hidden; background: var(--sky); }
-  .track { display: flex; width: max-content; }
-  .col { display: grid; width: var(--size); }
-  .col i { display: block; width: var(--size); height: var(--size); background: #fff; mask: var(--mark) center / 78% no-repeat; }
-  .col .down { transform: scaleY(-1); }
-  .col.flip { transform: scaleX(-1); }
-  .col i.hot { background: var(--orange); }
-  @media (prefers-reduced-motion: no-preference) {
-    .track { animation: slide 70s linear infinite; }
-    .band:hover .track { animation-play-state: paused; }
-  }
-  @keyframes slide { to { transform: translateX(-50%); } }
-
-  /* CLIENTS */
-  .clients { border-bottom: 1px solid var(--line); }
-  .clients-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 48px; padding-block: 28px; }
-  .clients ul { display: flex; flex-wrap: wrap; gap: 12px 36px; }
-  .clients li { font-size: 1.125rem; font-weight: 500; color: var(--navy); letter-spacing: -0.01em; }
-
-  /* VIEW */
-  .view-body .lead { margin-bottom: 40px; }
-  .problems li { padding-block: 18px; border-top: 1px solid var(--line); }
-  .problems li:last-child { border-bottom: 1px solid var(--line); }
-  .problems strong { display: block; font-weight: 500; font-size: 1.125rem; color: var(--ink); }
-  .problems span { color: var(--ink-2); }
-
-  .funnel-wrap { margin-top: clamp(64px, 8vw, 112px); }
-  .funnel { display: grid; grid-template-columns: 1fr; gap: 6px; }
-  .funnel li { width: var(--w); min-width: min(100%, 300px); display: flex; align-items: baseline; gap: 16px; padding: 16px 20px; border-radius: var(--r-sm); }
-  .f-num { font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .f-name { font-size: clamp(1rem, 1.6vw, 1.25rem); font-weight: 500; }
-  .f-metric { margin-left: auto; font-size: 0.875rem; }
-  .f0 { background: var(--mist-soft); color: var(--navy); }
-  .f1 { background: var(--mist); color: var(--navy-deep); }
-  .f2 { background: var(--blue); color: #fff; }
-  .f3 { background: var(--navy); color: #fff; }
-  .f4 { background: var(--orange); color: var(--navy-deep); }
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .funnel li { animation: grow linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
-    }
-  }
-  @keyframes grow { from { clip-path: inset(0 70% 0 0 round 6px); } to { clip-path: inset(0 0 0 0 round 6px); } }
-
-  /* SERVICES */
-  .services { background: var(--surface); }
-  .svc { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: clamp(32px, 5vw, 72px); }
-  .svc li { display: grid; grid-template-columns: 140px 1fr; align-content: start; gap: 4px 24px; padding-block: 24px; border-top: 1px solid var(--line); }
-  .svc-cat { grid-row: span 2; font-size: 0.875rem; color: var(--blue); font-weight: 500; padding-top: 4px; }
-  .svc-name { font-size: 1.25rem; letter-spacing: -0.01em; }
-  .svc p { color: var(--ink-2); }
-  @media (max-width: 900px) { .svc { grid-template-columns: 1fr; } }
-  @media (max-width: 520px) { .svc li { grid-template-columns: 1fr; } .svc-cat { grid-row: auto; } }
-
-  .support { position: relative; overflow: hidden; margin-top: clamp(48px, 6vw, 80px); padding: clamp(32px, 5vw, 64px); background: var(--navy); color: #fff; border-radius: var(--r); isolation: isolate; }
-  .support::after { content: ''; position: absolute; z-index: -1; right: -60px; bottom: -80px; width: 340px; height: 340px; background: oklch(100% 0 0 / 0.07); mask: var(--mark) center / contain no-repeat; }
-  .support ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px 48px; margin: 32px 0 40px; }
-  .support li { padding-top: 20px; border-top: 1px solid oklch(100% 0 0 / 0.2); }
-  .support h4 { font-size: 1.25rem; margin-bottom: 8px; }
-  .support p { color: var(--on-navy-2); }
-
-  /* PROOF */
-  .case { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(32px, 5vw, 80px); align-items: center; padding-block: clamp(40px, 5vw, 64px); border-top: 1px solid var(--line); }
-  .case.alt .shot { order: 2; }
-  @media (max-width: 900px) { .case { grid-template-columns: 1fr; } .case.alt .shot { order: 0; } }
-  .shot { display: block; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; text-decoration: none; background: #fff; box-shadow: 0 1px 2px oklch(24% 0.035 262 / 0.06), 0 24px 48px -24px oklch(24% 0.035 262 / 0.25); transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease); }
-  .shot:hover { transform: translateY(-4px); box-shadow: 0 1px 2px oklch(24% 0.035 262 / 0.06), 0 32px 56px -24px oklch(24% 0.035 262 / 0.32); }
-  .url { display: block; padding: 10px 14px; font-size: 0.8125rem; color: var(--ink-2); background: var(--surface); border-bottom: 1px solid var(--line); }
-  .case-tag { margin-bottom: 12px; }
-  .case-body .h3 { margin-bottom: 28px; }
-  .stats { display: grid; gap: 0; margin: 0 0 24px; }
-  .stats div { padding-block: 14px; border-top: 1px solid var(--line); }
-  .stats dt { font-size: 0.875rem; color: var(--ink-2); }
-  .stats dd { margin: 2px 0 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; }
-  .val { font-size: clamp(1.5rem, 2.6vw, 2.125rem); font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--navy); }
-  .delta { font-size: 0.875rem; font-weight: 600; color: var(--navy-deep); background: var(--mist); padding: 2px 10px; border-radius: 99px; }
-  .ticks { display: grid; gap: 8px; margin: 20px 0; }
-  .ticks li { position: relative; padding-left: 28px; }
-  .ticks li::before { content: ''; position: absolute; left: 2px; top: 0.55em; width: 12px; height: 7px; border-left: 2px solid var(--blue); border-bottom: 2px solid var(--blue); transform: rotate(-45deg); }
-  .src { margin-top: 16px; max-width: 64ch; }
-
-  .ads { margin-top: clamp(40px, 5vw, 64px); padding-top: clamp(40px, 5vw, 64px); border-top: 1px solid var(--line); }
-  .ads-head { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px 64px; margin-bottom: 32px; }
-  .ads-head p { color: var(--ink-2); }
-  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  th, td { text-align: left; padding: 18px 16px 18px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-  thead th { font-size: 0.875rem; font-weight: 500; color: var(--ink-2); }
-  td { font-size: 1.25rem; font-weight: 500; color: var(--navy); }
-  tbody th { font-weight: 400; display: grid; gap: 2px; min-width: 220px; }
-  tbody th strong { font-weight: 600; font-size: 1.0625rem; }
-  tbody th span { font-size: 0.875rem; color: var(--ink-2); }
-  @media (max-width: 900px) {
-    .ads-head { grid-template-columns: 1fr; }
-    thead { display: none; }
-    table, tbody, tr, td, tbody th { display: block; }
-    tr { padding-block: 16px; border-bottom: 1px solid var(--line); }
-    tbody th { border: 0; padding: 0 0 12px; }
-    td { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border: 0; border-top: 1px dashed var(--line); font-size: 1.0625rem; }
-    td::before { content: attr(data-label); font-size: 0.875rem; font-weight: 400; color: var(--ink-2); }
-  }
-
-  .more { display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px clamp(40px, 6vw, 96px); margin: clamp(56px, 7vw, 96px) 0 48px; padding-top: clamp(40px, 5vw, 64px); border-top: 1px solid var(--line); }
-  @media (max-width: 900px) { .more { grid-template-columns: 1fr; } }
-  .sites { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; }
-  .sites li { display: grid; gap: 6px; align-content: start; }
-  .small-shot { margin-bottom: 10px; }
-  .site-stat { font-size: 1.75rem; font-weight: 500; color: var(--navy); letter-spacing: -0.02em; }
-  .web li { display: grid; grid-template-columns: 1fr auto 48px; gap: 16px; align-items: baseline; padding-block: 12px; border-top: 1px solid var(--line); }
-  .web li span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  /* CARDS: work + who */
+  .work { padding-top: 0; }
+  .cards { display: grid; gap: 40px 24px; margin-top: clamp(32px, 4vw, 48px); }
+  .cards-3 { grid-template-columns: repeat(3, 1fr); }
+  .cards-4 { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 960px) { .cards-3, .cards-4 { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) {
-    .web li { grid-template-columns: 1fr auto; gap: 2px 16px; }
-    .web li span:nth-child(2) { grid-row: 2; }
-    .web li span:last-child { grid-row: 1; grid-column: 2; }
+    /* swipe row instead of a tall stack */
+    .cards-3, .cards-4 { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 80%; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+    .cards > li { scroll-snap-align: start; }
   }
+  .card-img { position: relative; aspect-ratio: 4 / 3; border-radius: var(--r); overflow: hidden; background: var(--surface); margin-bottom: 16px; }
+  .card-img img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 0.6s var(--ease); }
+  .card:hover .card-img img { transform: scale(1.04); }
+  .badge { position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: var(--r-sm); background: #fff; color: var(--navy); font-size: 0.8125rem; font-weight: 600; }
+  .card-name { font-size: 0.875rem; font-weight: 500; color: var(--blue); }
+  .card h3 { font-size: 1.1875rem; line-height: 1.35; letter-spacing: -0.01em; margin: 2px 0 4px; }
+  .card-note { font-size: 0.9375rem; color: var(--ink-2); }
+  .source { margin: 32px 0; font-size: 0.8125rem; color: var(--ink-2); text-align: center; max-width: 64ch; margin-inline: auto; }
 
-  /* PROCESS */
-  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; position: relative; }
-  .steps::before { content: ''; position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: linear-gradient(90deg, var(--mist), var(--blue), var(--navy)); }
-  .steps > li { position: relative; padding-top: 40px; animation-range: entry calc(5% + var(--d) * 6%) entry calc(45% + var(--d) * 6%); }
-  .dot { position: absolute; top: 0; left: 0; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid var(--blue); }
-  .when { font-size: 0.875rem; font-weight: 600; color: var(--blue); }
-  .steps h3 { font-size: 1.375rem; margin: 6px 0 14px; }
-  .get { padding: 12px 14px; border-radius: var(--r-sm); background: var(--surface); margin-bottom: 16px; font-weight: 500; color: var(--navy); }
-  .get .small { display: block; font-weight: 400; }
-  .steps ul { display: grid; gap: 6px; color: var(--ink-2); font-size: 0.9375rem; }
-  .steps ul li::before { content: '· '; color: var(--blue); }
-  @media (max-width: 960px) {
-    .steps { grid-template-columns: 1fr 1fr; }
-    .steps::before { display: none; }
-  }
-  @media (max-width: 600px) { .steps { grid-template-columns: 1fr; } }
+  .who { background: var(--surface); }
+  .who .card-img img { object-position: center; }
 
-  /* REPORT */
-  .report { background: var(--surface); }
-  .report .lead { margin-top: 24px; }
-  .need { margin-top: 32px; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--r); background: #fff; color: var(--ink-2); font-size: 0.9375rem; }
-  .report-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; margin: 0; }
-  .report-list div { padding-block: 20px; border-top: 1px solid var(--line); }
-  .report-list dt { font-weight: 500; font-size: 1.125rem; color: var(--navy); margin-bottom: 4px; }
-  .report-list dd { margin: 0; color: var(--ink-2); font-size: 0.9375rem; }
-  @media (max-width: 520px) { .report-list { grid-template-columns: 1fr; } }
-
-  /* ABOUT */
-  .about-title { max-width: 22ch; margin-bottom: 24px; }
-  .about-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px clamp(40px, 6vw, 96px); margin-top: clamp(48px, 6vw, 80px); }
-  @media (max-width: 900px) { .about-grid { grid-template-columns: 1fr; } }
-  .values { display: grid; gap: 28px; }
-  .values li { display: grid; grid-template-columns: 72px 1fr; column-gap: 20px; }
-  .initial { grid-row: span 2; font-size: 4rem; line-height: 0.9; font-weight: 600; color: var(--sky); }
-  .values h3 { font-size: 1.375rem; }
-  .values p { color: var(--ink-2); }
-  .team { padding: 28px; border: 1px solid var(--line); border-radius: var(--r); display: grid; gap: 14px; align-content: start; }
-  .team .label { margin: 0; }
-  .person { display: flex; gap: 14px; align-items: center; }
-  .avatar { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 600; }
-  .name { font-weight: 500; font-size: 1.125rem; }
-  .sectors { margin-top: clamp(48px, 6vw, 72px); }
-  .sectors ul { display: flex; flex-wrap: wrap; gap: 10px; }
-  .sectors li { padding: 8px 16px; border: 1px solid var(--line); border-radius: 99px; font-size: 0.9375rem; }
-  .sectors li:nth-child(-n + 3) { background: var(--navy); border-color: var(--navy); color: #fff; }
-
-  /* FIT */
-  .fit { background: var(--navy); color: #fff; }
-  .fit-head { display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px 64px; align-items: end; margin-bottom: clamp(48px, 6vw, 80px); }
-  .one { display: flex; gap: 20px; align-items: center; color: var(--on-navy-2); }
-  .ratio { font-size: clamp(3rem, 6vw, 4.5rem); font-weight: 600; color: var(--orange); line-height: 1; letter-spacing: -0.03em; }
-  .fit-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px clamp(40px, 6vw, 96px); }
-  .fit-cols ul { margin-top: 20px; }
-  .fit-cols li { position: relative; padding: 16px 0 16px 36px; border-top: 1px solid oklch(100% 0 0 / 0.18); }
-  .yes li::before { content: ''; position: absolute; left: 4px; top: 1.35em; width: 13px; height: 7px; border-left: 2px solid var(--mist); border-bottom: 2px solid var(--mist); transform: rotate(-45deg); }
-  .no li { color: var(--on-navy-2); }
-  .no li::before { content: ''; position: absolute; left: 3px; top: 1.55em; width: 14px; height: 2px; background: var(--orange); }
-  @media (max-width: 900px) { .fit-head, .fit-cols { grid-template-columns: 1fr; } }
-
-  /* PACKAGES */
-  .pk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
-  .pk > li { position: relative; display: flex; flex-direction: column; padding: clamp(24px, 3vw, 36px); border: 1px solid var(--line); border-radius: var(--r); }
-  .pk .cadence { margin-top: 6px; }
-  .pk .for { margin-top: 20px; color: var(--ink-2); }
-  .price { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--line); font-weight: 500; }
-  .price .small { display: block; font-weight: 400; }
-  .featured { background: var(--navy); border-color: var(--navy) !important; color: #fff; }
-  .featured .for, .featured .small, .featured .price .small { color: var(--on-navy-2); }
-  .featured .price { border-color: oklch(100% 0 0 / 0.2); }
-  .featured .ticks li::before { border-color: var(--mist); }
-  .badge { position: absolute; top: -13px; left: clamp(24px, 3vw, 36px); background: var(--orange); color: var(--navy-deep); font-size: 0.8125rem; font-weight: 600; padding: 4px 12px; border-radius: 99px; }
-  .pk-note { margin-top: 24px; max-width: 72ch; }
-  .pk-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px; margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line); }
-  .terms { display: flex; flex-wrap: wrap; gap: 8px 24px; font-weight: 500; color: var(--navy); }
-  .terms li { display: flex; align-items: center; gap: 10px; }
-  .terms li + li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--sky); }
-  @media (max-width: 900px) { .pk { grid-template-columns: 1fr; gap: 28px; } }
-
-  /* FAQ */
-  .faq { background: var(--surface); }
-  .faq-more { margin-top: 24px; color: var(--ink-2); }
-  .qa details { border-top: 1px solid var(--line); }
-  .qa details:last-child { border-bottom: 1px solid var(--line); }
-  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 24px; padding-block: 22px; font-size: 1.125rem; font-weight: 500; }
-  .qa summary::-webkit-details-marker { display: none; }
-  .qa summary::after { content: '+'; flex: none; font-size: 1.5rem; line-height: 1; color: var(--blue); transition: rotate 0.3s var(--ease); }
-  .qa details[open] summary::after { rotate: 45deg; }
-  .qa summary:hover { color: var(--blue); }
-  .qa p { padding-bottom: 24px; max-width: 62ch; color: var(--ink-2); }
-  @media (prefers-reduced-motion: no-preference) {
-    .qa details::details-content { transition: height 0.35s var(--ease), content-visibility 0.35s allow-discrete; height: 0; overflow: clip; }
-    .qa details[open]::details-content { height: auto; }
-    :global(html) { interpolate-size: allow-keywords; }
-  }
-
-  /* CONTACT */
-  .contact { position: relative; overflow: hidden; isolation: isolate; background: var(--blue); color: #fff; padding-block: var(--section); }
-  .contact::after { content: ''; position: absolute; z-index: -1; right: -8%; top: 50%; translate: 0 -50%; width: min(60vw, 720px); aspect-ratio: 1; background: oklch(100% 0 0 / 0.08); mask: var(--mark) center / contain no-repeat; }
-  .contact-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 56px clamp(40px, 7vw, 112px); align-items: end; }
-  @media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; } }
-  .contact .h2 { font-size: clamp(2.25rem, 5vw, 4rem); max-width: 16ch; }
-  .contact .lead { color: oklch(94% 0.03 258); margin-top: 24px; }
-  .c-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 40px 0; }
-  .c-steps li { display: grid; align-content: start; gap: 2px; padding-top: 16px; border-top: 1px solid oklch(100% 0 0 / 0.3); }
-  .c-num { font-size: 0.875rem; font-weight: 600; color: var(--mist); }
-  .c-steps span:last-child { font-size: 0.9375rem; color: oklch(94% 0.03 258); }
-  @media (max-width: 600px) { .c-steps { grid-template-columns: 1fr; } }
+  /* CTA band */
+  .cta { position: relative; overflow: hidden; isolation: isolate; background: var(--navy); color: #fff; padding-block: clamp(56px, 7vw, 88px); }
+  .cta::after { content: ''; position: absolute; z-index: -1; right: -40px; top: 50%; translate: 0 -50%; width: 360px; aspect-ratio: 1; background: oklch(100% 0 0 / 0.07); mask: var(--mark) center / contain no-repeat; }
+  .cta-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px 48px; }
+  .cta h2 { font-size: clamp(1.75rem, 3.4vw, 2.75rem); max-width: 22ch; }
+  .cta p { margin-top: 10px; color: var(--on-navy-2); }
   .btn-lg { min-height: 56px; padding: 14px 28px; font-size: 1.0625rem; }
-  .consent { margin-top: 16px; font-size: 0.8125rem; color: oklch(92% 0.03 258); max-width: 52ch; }
-  .c-info { margin: 0; display: grid; gap: 0; }
-  .c-info div { padding-block: 16px; border-top: 1px solid oklch(100% 0 0 / 0.3); }
-  .c-info dt { font-size: 0.875rem; color: oklch(92% 0.03 258); }
-  .c-info dd { margin: 2px 0 0; font-size: 1.125rem; font-weight: 500; }
-  .c-info a { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 </style>
