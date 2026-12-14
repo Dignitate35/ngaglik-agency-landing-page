@@ -65,7 +65,7 @@ const en: typeof id = {
   },
   cta: {
     title: 'Curious where you stand on Google?',
-    text: 'We check for free in 30 minutes, no strings attached.',
+    text: 'Send us your business name on WhatsApp. We will take a look and tell you what to fix first. Free.',
     button: 'Get a free audit',
   },
   footer: {

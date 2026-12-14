@@ -64,7 +64,7 @@ export default {
   },
   cta: {
     title: 'Penasaran posisi bisnis Anda di Google?',
-    text: 'Kami cek gratis dalam 30 menit, tanpa ikatan.',
+    text: 'Kirim nama bisnis Anda lewat WhatsApp. Kami cek, lalu kabari apa yang perlu dibenahi dulu. Gratis.',
     button: 'Minta audit gratis',
   },
   footer: {
